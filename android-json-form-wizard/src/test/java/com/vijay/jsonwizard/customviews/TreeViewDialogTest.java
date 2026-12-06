@@ -5,6 +5,7 @@ import com.vijay.jsonwizard.BaseTest;
 
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -14,6 +15,8 @@ import org.powermock.reflect.internal.WhiteboxImpl;
 import org.robolectric.RuntimeEnvironment;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class TreeViewDialogTest extends BaseTest {
@@ -84,5 +87,32 @@ public class TreeViewDialogTest extends BaseTest {
     @Test
     public void testGetTreeNodeHashMapIsNotNull() {
         Assert.assertNotNull(treeViewDialog.getTreeNodeHashMap());
+    }
+
+    @Test
+    public void restoresKnownSelectionNamesInOrder() throws JSONException {
+        ArrayList<String> value = new ArrayList<>(Arrays.asList("district", "current-village"));
+        TreeViewDialog dialog = new TreeViewDialog(RuntimeEnvironment.application,
+                districtWithCurrentVillage(), new ArrayList<>(), value);
+
+        Assert.assertEquals(value, dialog.getValue());
+        Assert.assertEquals(Arrays.asList("District", "Current village"), dialog.getName());
+    }
+
+    @Test
+    public void preservesSavedSelectionWhenVillageIsMissingFromTree() throws JSONException {
+        ArrayList<String> value = new ArrayList<>(Arrays.asList("district", "previous-village"));
+        TreeViewDialog dialog = new TreeViewDialog(RuntimeEnvironment.application,
+                districtWithCurrentVillage(), new ArrayList<>(), value);
+
+        Assert.assertEquals(Arrays.asList("district", "previous-village"), dialog.getValue());
+        Assert.assertEquals(Collections.emptyList(), dialog.getName());
+    }
+
+    private JSONArray districtWithCurrentVillage() throws JSONException {
+        JSONObject village = new JSONObject().put("key", "current-village").put("name", "Current village");
+        JSONObject district = new JSONObject().put("key", "district").put("name", "District")
+                .put("nodes", new JSONArray().put(village));
+        return new JSONArray().put(district);
     }
 }

@@ -189,7 +189,13 @@ public class TreeViewDialog extends Dialog implements TreeNode.TreeNodeClickList
             }
 
             for (String curLevel : value) {
-                name.add((String) reverseHashMap.get(curLevel).getValue());
+                TreeNode node = reverseHashMap.get(curLevel);
+                if (node == null) {
+                    // Keep the saved selection without displaying an incomplete location.
+                    name.clear();
+                    return;
+                }
+                name.add((String) node.getValue());
             }
         }
     }
