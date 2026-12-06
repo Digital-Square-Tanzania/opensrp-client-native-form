@@ -52,6 +52,12 @@ public class DatePickerDialog extends DialogFragment {
         super.onCreate(savedInstanceState);
 
         if (context == null) {
+            if (savedInstanceState != null) {
+                // The restored dialog has no listener bound to the recreated form field.
+                setShowsDialog(false);
+                dismissAllowingStateLoss();
+                return;
+            }
             throw new IllegalStateException(
                     "The Context is not set. Did you forget to set context with DatePickerDialog.setContext method?");
         }
@@ -65,6 +71,9 @@ public class DatePickerDialog extends DialogFragment {
     @Nullable
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        if (context == null) {
+            return null;
+        }
         ViewGroup dialogView = (ViewGroup) inflater.inflate(R.layout.native_form_dialog_date_picker, container, false);
 
         Button cancelButton;

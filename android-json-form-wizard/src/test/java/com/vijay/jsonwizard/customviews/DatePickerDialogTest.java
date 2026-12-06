@@ -3,6 +3,7 @@ package com.vijay.jsonwizard.customviews;
 import static android.view.inputmethod.InputMethodManager.HIDE_NOT_ALWAYS;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.mock;
@@ -12,6 +13,7 @@ import static org.mockito.Mockito.when;
 import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.os.Bundle;
 import android.os.IBinder;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,7 +25,9 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mock;
 import org.powermock.reflect.Whitebox;
+import org.robolectric.Robolectric;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
 
 import java.util.Calendar;
 
@@ -62,6 +66,23 @@ public class DatePickerDialogTest extends BaseTest {
     public void testOnCreateShoulThrowErrorIfContextIsNotSet() {
         datePickerDialog = new DatePickerDialog();
         datePickerDialog.onCreate(null);
+    }
+
+    @Test
+    public void activityRecreationClosesTheOrphanedPicker() {
+        ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup();
+        Activity activity = controller.get();
+        datePickerDialog.setContext(activity);
+        datePickerDialog.show(activity.getFragmentManager(), "date-picker");
+        activity.getFragmentManager().executePendingTransactions();
+        assertNotNull(datePickerDialog.getDatePicker());
+
+        Bundle state = new Bundle();
+        controller.pause().saveInstanceState(state).stop().destroy();
+        Activity recreated = Robolectric.buildActivity(Activity.class).create(state).start().resume().get();
+        recreated.getFragmentManager().executePendingTransactions();
+
+        assertNull(recreated.getFragmentManager().findFragmentByTag("date-picker"));
     }
 
     public void testSetOnShowListenerShouldSetListener() {
